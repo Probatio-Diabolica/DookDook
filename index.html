@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Totally Normal Website</title>
+
+    <style>
+        body {
+            background: #0f172a;
+            color: white;
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .card {
+            background: #1e293b;
+            padding: 30px;
+            border-radius: 14px;
+            width: 420px;
+            text-align: center;
+            box-shadow: 0 0 25px rgba(0,0,0,0.4);
+        }
+
+        button {
+            background: #38bdf8;
+            border: none;
+            color: black;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        pre {
+            text-align: left;
+            background: #0f172a;
+            padding: 10px;
+            border-radius: 8px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h1>System Scan Complete</h1>
+    <p>Click below to see your "secret" location data.</p>
+
+    <button onclick="getLocation()">
+        Reveal My Location
+    </button>
+
+    <pre id="output">Waiting...</pre>
+</div>
+
+<script>
+async function getLocation() {
+    const output = document.getElementById("output");
+
+    output.textContent = "Fetching IP info...";
+
+    try {
+        // Approximate IP location
+        const res = await fetch("https://ipapi.co/json/");
+        const data = await res.json();
+
+        let text = `
+IP Address: ${data.ip}
+City: ${data.city}
+Region: ${data.region}
+Country: ${data.country_name}
+ISP: ${data.org}
+`;
+
+        output.textContent = text;
+
+        // Optional precise GPS permission
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    output.textContent += `
+
+Precise GPS:
+Latitude: ${pos.coords.latitude}
+Longitude: ${pos.coords.longitude}
+`;
+                },
+                () => {
+                    output.textContent += "\nGPS permission denied.";
+                }
+            );
+        }
+
+    } catch (err) {
+        output.textContent = "Failed to fetch location.";
+    }
+}
+</script>
+
+</body>
+</html>
